@@ -11,6 +11,7 @@ import { downloadJson, exportAllData, importBackup, isBackup } from '../../data/
 import { useMySets } from '../../data/setsHooks'
 import { updateProfileFields, updateSettings } from '../../data/user'
 import { auth } from '../../firebase'
+import { getAppIcon, setAppIcon, type AppIcon } from '../../lib/appChrome'
 import { localDateKey } from '../../lib/format'
 import { GRADING_LEVEL_INFO } from '../../lib/grade'
 import { LANGUAGES, languageName } from '../../lib/languages'
@@ -186,6 +187,7 @@ export default function SettingsPage() {
             ]}
           />
         </div>
+        <AppIconPicker />
         <Switch
           label="Reduce motion"
           hint="Turns off card flips, slides and confetti (your device setting is also respected)."
@@ -334,6 +336,50 @@ export default function SettingsPage() {
       <Dialog open={upgradeOpen} onClose={() => setUpgradeOpen(false)} title="Save your progress">
         <AuthPanel allowGuest={false} onDone={() => setUpgradeOpen(false)} />
       </Dialog>
+    </div>
+  )
+}
+
+const ICON_OPTIONS: { value: AppIcon; label: string; file?: string }[] = [
+  { value: 'auto', label: 'Match theme' },
+  { value: 'light', label: 'Light', file: 'logo.svg' },
+  { value: 'dark', label: 'Dark', file: 'logo-dark.svg' },
+  { value: 'pink', label: 'Pink', file: 'logo-pink.svg' },
+]
+
+/** The app icon for this device: what an installed app shows in the Dock, taskbar or Home Screen. */
+function AppIconPicker() {
+  const [icon, setIcon] = useState<AppIcon>(getAppIcon)
+  const pick = (v: AppIcon) => {
+    setAppIcon(v)
+    setIcon(v)
+  }
+  // "Match theme" previews the icon for the theme on the page now (Settings re-renders on a theme change).
+  const page = document.documentElement.dataset.theme
+  const matchFile = page === 'pink' ? 'logo-pink.svg' : page === 'dark' ? 'logo-dark.svg' : 'logo.svg'
+  return (
+    <div className="field">
+      <span id="app-icon-label">App icon</span>
+      <div className={styles.icons} role="radiogroup" aria-labelledby="app-icon-label">
+        {ICON_OPTIONS.map((o) => (
+          <button
+            key={o.value}
+            type="button"
+            role="radio"
+            aria-checked={icon === o.value}
+            className={styles.iconOption}
+            onClick={() => pick(o.value)}
+            data-testid={`app-icon-${o.value}`}
+          >
+            <img src={`${import.meta.env.BASE_URL}${o.file ?? matchFile}`} alt="" width={44} height={44} />
+            <span>{o.label}</span>
+          </button>
+        ))}
+      </div>
+      <span className="hint">
+        Used when you install {APP_NAME} or add it to your Dock or Home Screen on this device. Already installed? Chrome and Edge
+        pick up the new icon when they next check for app updates; in Safari, remove the app and add it again.
+      </span>
     </div>
   )
 }

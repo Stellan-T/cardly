@@ -194,6 +194,26 @@ describe('LearnQuestionView Ask AI after a correct answer', () => {
     expect(onDone).toHaveBeenCalled()
   })
 
+  it('a tap anywhere skips the countdown, but not the tap that answered', () => {
+    ai.available = true
+    const { onDone } = mcCorrect()
+    act(() => vi.advanceTimersByTime(1))
+    expect(onDone).not.toHaveBeenCalled()
+    fireEvent.click(document.body)
+    expect(onDone).toHaveBeenCalledWith({ correct: true, firstTry: true })
+  })
+
+  it('a tap on a control during the countdown does not skip', () => {
+    ai.available = true
+    const { onDone } = mcCorrect()
+    act(() => vi.advanceTimersByTime(1))
+    fireEvent.click(screen.getByTestId('learn-ask-ai'))
+    expect(onDone).not.toHaveBeenCalled()
+    expect(screen.getByTestId('learn-correct-chat')).toBeInTheDocument()
+    fireEvent.click(document.body)
+    expect(onDone).not.toHaveBeenCalled()
+  })
+
   it('pressing Ask AI stops the countdown and opens the chat with Continue', () => {
     ai.available = true
     const { onDone } = mcCorrect()
