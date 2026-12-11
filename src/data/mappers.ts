@@ -50,7 +50,15 @@ export function toCard(d: DocumentData, id: string): Card {
     imageId: d.imageId ?? null,
     imageUrl: d.imageUrl ?? null,
     tags: Array.isArray(d.tags) && d.tags.length ? d.tags : undefined,
+    lookalikes: toLookalikes(d.lookalikes),
   }
+}
+
+/** A card's lookalike ids (strings only), or undefined when there are none. */
+export function toLookalikes(v: unknown): string[] | undefined {
+  if (!Array.isArray(v)) return undefined
+  const ids = v.filter((x): x is string => typeof x === 'string' && x.length > 0)
+  return ids.length ? ids : undefined
 }
 
 export function toProgressDoc(d: DocumentData | undefined): SetProgressDoc {

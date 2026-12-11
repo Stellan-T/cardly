@@ -24,6 +24,12 @@ export interface Card {
   /** External image URL pasted by the user. */
   imageUrl?: string | null
   tags?: string[]
+  /**
+   * Ids of other cards in the same set that are easily confused with this one
+   * ("lookalikes"). Multiple-choice questions prefer them as wrong options.
+   * Links count both ways; ids of deleted cards are ignored.
+   */
+  lookalikes?: string[]
 }
 
 export interface ProgressSummary {
@@ -179,6 +185,7 @@ export interface PublicCard {
   imageId?: string | null
   imageUrl?: string | null
   tags?: string[]
+  lookalikes?: string[]
 }
 
 export interface PublicSetDoc {

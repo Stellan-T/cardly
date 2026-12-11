@@ -110,6 +110,10 @@ describe('users/{uid}/**', () => {
     await assertFails(card({ term: 'x'.repeat(1001) }))
     await assertFails(card({ definition: 'y'.repeat(10001) }))
     await assertFails(card({ starred: 'yes' }))
+    await assertSucceeds(card({ lookalikes: [] }))
+    await assertSucceeds(card({ lookalikes: Array.from({ length: 50 }, (_, i) => `c${i + 2}`) }))
+    await assertFails(card({ lookalikes: 'c2' }))
+    await assertFails(card({ lookalikes: Array.from({ length: 51 }, (_, i) => `c${i + 2}`) }))
     await assertFails(setDoc(doc(bob(), 'users/alice/sets/s1/cards/c2'), validCard()))
   })
 
