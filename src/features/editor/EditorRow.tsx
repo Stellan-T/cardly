@@ -8,6 +8,7 @@ import { saveImage } from '../../data/images'
 import { MAX_DEFINITION_LENGTH, MAX_TERM_LENGTH } from '../../lib/parseImport'
 import { languageName } from '../../lib/languages'
 import type { Card } from '../../types'
+import { LookalikePicker } from './LookalikePicker'
 import styles from './SetEditor.module.css'
 
 export type EditorCard = Omit<Card, 'order'>
@@ -27,6 +28,11 @@ interface Props {
   card: EditorCard
   index: number
   uid: string
+  /** Every card in the editor, for the lookalike picker. */
+  cards: readonly EditorCard[]
+  /** Cards linked to this one as lookalikes. */
+  lookalikes: readonly EditorCard[]
+  onSetLookalike: (otherId: string, linked: boolean) => void
   termLang: string
   defLang: string
   onChange: (patch: Partial<EditorCard>) => void
@@ -40,7 +46,21 @@ interface Props {
 // Esc lets the next Tab keypress follow normal focus order (to reach buttons).
 let tabReleased = false
 
-export function EditorRow({ card, index, uid, termLang, defLang, onChange, onDelete, onInsertAfter, onTab, onBlur }: Props) {
+export function EditorRow({
+  card,
+  index,
+  uid,
+  cards,
+  lookalikes,
+  onSetLookalike,
+  termLang,
+  defLang,
+  onChange,
+  onDelete,
+  onInsertAfter,
+  onTab,
+  onBlur,
+}: Props) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: card.id })
   const [imageOpen, setImageOpen] = useState(false)
   const [url, setUrl] = useState('')
@@ -161,6 +181,7 @@ export function EditorRow({ card, index, uid, termLang, defLang, onChange, onDel
           )}
         </div>
       </div>
+      <LookalikePicker card={card} index={index} cards={cards} linked={lookalikes} onSet={onSetLookalike} />
       {card.tags && card.tags.length > 0 && (
         <div className="row" style={{ marginTop: 6 }}>
           {card.tags.map((t) => (

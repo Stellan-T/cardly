@@ -21,6 +21,7 @@ import {
   type WriteBatch,
 } from 'firebase/firestore'
 import { db } from '../firebase'
+import { withFreshIds } from '../lib/lookalikes'
 import type { Card, PublicCard, StudySet, Visibility } from '../types'
 import { toCard } from './mappers'
 import {
@@ -46,6 +47,8 @@ export interface CardInput {
   imageUrl?: string | null
   tags?: string[]
   starred?: boolean
+  /** Ids of other cards in the same set (see `Card.lookalikes`). */
+  lookalikes?: string[]
 }
 
 export interface SetMetaInput {
@@ -78,8 +81,12 @@ function cardData(c: CardInput, order: number) {
     imageId: c.imageId ?? null,
     imageUrl: c.imageUrl ?? null,
     tags: c.tags?.length ? c.tags : [],
+    lookalikes: c.lookalikes?.length ? c.lookalikes : [],
   }
 }
+
+/** New ids for copied cards, with their lookalike links pointing at the copies. */
+export const copyCards = <T extends CardInput>(cards: readonly T[]) => withFreshIds(cards, newId)
 
 /** Creates a set with its cards. Returns the new set id immediately. */
 export function createSet(uid: string, ownerName: string, meta: SetMetaInput, cards: CardInput[]): string {
@@ -203,7 +210,7 @@ export async function duplicateSet(
     uid,
     ownerName,
     { title, description: set.description, termLang: set.termLang, defLang: set.defLang },
-    cards.map((c) => ({ ...c, id: undefined, imageId: c.imageId ? (images.get(c.imageId) ?? null) : null })),
+    copyCards(cards).map((c) => ({ ...c, imageId: c.imageId ? (images.get(c.imageId) ?? null) : null })),
   )
 }
 
@@ -224,13 +231,17 @@ export async function copyPublicSet(
     uid,
     ownerName,
     { ...meta, visibility: 'private', copiedFrom: publicSetId },
-    cards.map((c) => ({
-      term: c.term,
-      definition: c.definition,
-      imageUrl: c.imageUrl ?? null,
-      imageId: c.imageId ? (images.get(c.imageId) ?? null) : null,
-      tags: c.tags,
-    })),
+    copyCards(
+      cards.map((c) => ({
+        id: c.id,
+        term: c.term,
+        definition: c.definition,
+        imageUrl: c.imageUrl ?? null,
+        imageId: c.imageId ? (images.get(c.imageId) ?? null) : null,
+        tags: c.tags,
+        lookalikes: Array.isArray(c.lookalikes) ? c.lookalikes : undefined,
+      })),
+    ),
   )
 }
 
@@ -292,6 +303,7 @@ export function publicCardsFrom(cards: Card[]): PublicCard[] {
     imageId: c.imageId ?? null,
     imageUrl: c.imageUrl ?? null,
     tags: c.tags ?? [],
+    lookalikes: c.lookalikes ?? [],
   }))
 }
 

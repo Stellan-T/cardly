@@ -58,7 +58,8 @@ service cloud.firestore {
         && d.starred is bool
         && optStr(d, 'imageId', 64)
         && optStr(d, 'imageUrl', 2048)
-        && (!('tags' in d) || (d.tags is list && d.tags.size() <= 20));
+        && (!('tags' in d) || (d.tags is list && d.tags.size() <= 20))
+        && (!('lookalikes' in d) || (d.lookalikes is list && d.lookalikes.size() <= 50));
     }
 
     function validFolder(d) {

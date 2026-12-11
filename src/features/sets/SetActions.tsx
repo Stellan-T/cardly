@@ -22,6 +22,7 @@ import { toast } from '../../components/toast'
 import { createFolder } from '../../data/folders'
 import {
   addSetToFolder,
+  copyCards,
   createSet,
   deleteSet,
   duplicateSet,
@@ -390,7 +391,16 @@ function CombineDialog({ open, onClose }: { open: boolean; onClose: () => void }
         termLang: set.termLang,
         defLang: set.defLang === other.defLang ? set.defLang : set.defLang,
       },
-      [...cards, ...otherCards].map((c) => ({ term: c.term, definition: c.definition, imageUrl: c.imageUrl, tags: c.tags })),
+      copyCards(
+        [...cards, ...otherCards].map((c) => ({
+          id: c.id,
+          term: c.term,
+          definition: c.definition,
+          imageUrl: c.imageUrl,
+          tags: c.tags,
+          lookalikes: c.lookalikes,
+        })),
+      ),
     )
     onClose()
     toast('Combined into a new set', { kind: 'success' })

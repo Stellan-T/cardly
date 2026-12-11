@@ -7,7 +7,7 @@ import { orderBy, query } from 'firebase/firestore'
 import { createContext, useCallback, useContext, useEffect, useMemo, type ReactNode } from 'react'
 import { useLiveDoc, useLiveQuery } from '../../data/hooks'
 import type { ImageSource } from '../../data/images'
-import { toCard, toPublicSet, toStudySet } from '../../data/mappers'
+import { toCard, toLookalikes, toPublicSet, toStudySet } from '../../data/mappers'
 import { cardsCol, publicSetRef, setRef } from '../../data/paths'
 import { starMany, toggleStar as toggleStarDoc } from '../../data/sets'
 import { useStoreState, useStudyStores, type ProgressStore, type SessionStore } from '../../data/studyStores'
@@ -114,7 +114,13 @@ export function StudySetProvider({ setId, isPublic, children }: { setId: string;
         const starred = new Set(sessionState)
         cards = [...d.cards]
           .sort((a, b) => a.order - b.order)
-          .map((c) => ({ ...c, starred: starred.has(c.id), imageId: c.imageId ?? null, imageUrl: c.imageUrl ?? null }))
+          .map((c) => ({
+            ...c,
+            starred: starred.has(c.id),
+            imageId: c.imageId ?? null,
+            imageUrl: c.imageUrl ?? null,
+            lookalikes: toLookalikes(c.lookalikes),
+          }))
       }
     } else {
       if (own.error || ownCards.error) status = 'error'

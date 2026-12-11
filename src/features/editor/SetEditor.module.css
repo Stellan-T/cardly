@@ -157,3 +157,81 @@
   border-style: dashed;
   border-radius: var(--radius);
 }
+
+/* Lookalikes: a button plus chips under the fields, and the picker dialog */
+.lookalikes {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.lookalikes > :global(.btn) {
+  margin-left: -8px;
+  color: var(--text-muted);
+}
+.lookalikeChip {
+  max-width: min(220px, 100%);
+  padding-right: 3px;
+}
+.lookalikeText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lookalikeChip button {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.lookalikeChip button:hover {
+  background: var(--border);
+  color: var(--text);
+}
+.lookalikeSearch {
+  position: relative;
+}
+.lookalikeSearch svg {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-subtle);
+  pointer-events: none;
+}
+.lookalikeSearch input {
+  padding-left: 36px;
+}
+.lookalikeList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.lookalikeList li + li {
+  border-top: 1px solid var(--border);
+}
+.lookalikeOption {
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+  padding: 10px 2px;
+  min-height: 44px;
+}
+.lookalikeOption input {
+  margin-top: 2px;
+  flex: none;
+}
+.lookalikeOptionText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

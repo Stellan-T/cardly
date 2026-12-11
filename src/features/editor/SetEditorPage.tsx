@@ -14,6 +14,7 @@ import { newId, setRef } from '../../data/paths'
 import { createSet, loadCards, publishSet, saveCards, unpublishSet, updateSet } from '../../data/sets'
 import { useSync } from '../../data/sync'
 import { guessLanguage, LANGUAGES, userLanguage } from '../../lib/languages'
+import { lookalikeMap, pruneLookalikes, setLookalike } from '../../lib/lookalikes'
 import { MAX_DEFINITION_LENGTH, MAX_TERM_LENGTH } from '../../lib/parseImport'
 import type { Card, StudySet, Visibility } from '../../types'
 import { useAuth } from '../auth/AuthProvider'
@@ -30,10 +31,11 @@ interface Meta {
 }
 
 const AUTOSAVE_MS = 2500
+const NO_CARDS: EditorCard[] = []
 const blankCard = (): EditorCard => ({ id: newId(), term: '', definition: '', starred: false })
 const isBlank = (c: EditorCard) => !c.term.trim() && !c.definition.trim() && !c.imageId && !c.imageUrl
 const cardKey = (c: EditorCard, order: number) =>
-  JSON.stringify([c.term, c.definition, c.imageId ?? null, c.imageUrl ?? null, c.tags ?? [], order, c.starred])
+  JSON.stringify([c.term, c.definition, c.imageId ?? null, c.imageUrl ?? null, c.tags ?? [], order, c.starred, c.lookalikes ?? []])
 
 export default function SetEditorPage() {
   const { setId: routeSetId } = useParams()
@@ -129,8 +131,9 @@ export default function SetEditorPage() {
       const { meta: m, cards: cs } = latest.current
       let id = latest.current.setId
       // Blank rows aren't saved; over-long fields wait until they're fixed (the rules would reject them).
-      const kept = cs.filter(
-        (c) => !isBlank(c) && c.term.length <= MAX_TERM_LENGTH && c.definition.length <= MAX_DEFINITION_LENGTH,
+      // Lookalike links to rows that aren't saved are left out.
+      const kept = pruneLookalikes(
+        cs.filter((c) => !isBlank(c) && c.term.length <= MAX_TERM_LENGTH && c.definition.length <= MAX_DEFINITION_LENGTH),
       )
       const metaKey = JSON.stringify(m)
       const finalize = !!opts.finalize
@@ -246,9 +249,19 @@ export default function SetEditorPage() {
     setFocusTarget({ id: card.id, field: 'term' })
   }
   const removeCard = (id: string) => {
-    setCards((cs) => (cs.length <= 1 ? [blankCard()] : cs.filter((c) => c.id !== id)))
+    setCards((cs) => (cs.length <= 1 ? [blankCard()] : pruneLookalikes(cs.filter((c) => c.id !== id))))
     scheduleSave()
   }
+  const linkCards = (id: string, otherId: string, linked: boolean) => {
+    setCards((cs) => setLookalike(cs, id, otherId, linked))
+    scheduleSave()
+  }
+  const linkedById = useMemo(() => {
+    const byId = new Map(cards.map((c) => [c.id, c]))
+    const map = new Map<string, EditorCard[]>()
+    for (const [id, others] of lookalikeMap(cards)) map.set(id, others.flatMap((o) => (byId.has(o) ? [byId.get(o)!] : [])))
+    return map
+  }, [cards])
 
   useEffect(() => {
     if (!focusTarget) return
@@ -479,6 +492,9 @@ export default function SetEditorPage() {
                 card={card}
                 index={i}
                 uid={uid!}
+                cards={cards}
+                lookalikes={linkedById.get(card.id) ?? NO_CARDS}
+                onSetLookalike={(otherId, linked) => linkCards(card.id, otherId, linked)}
                 termLang={meta.termLang}
                 defLang={meta.defLang}
                 onChange={(patch) => changeCard(card.id, patch)}

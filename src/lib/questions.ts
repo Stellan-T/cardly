@@ -4,6 +4,7 @@
  */
 import type { AnswerWith, Card, Side } from '../types'
 import { grade } from './grade'
+import { LOOKALIKE_CHANCE, lookalikeIds } from './lookalikes'
 import { shuffle, type Rng } from './random'
 
 export type QuestionType = 'flashcard' | 'mc' | 'tf' | 'written' | 'spell' | 'matching'
@@ -48,9 +49,11 @@ export function textKind(text: string): Kind {
 const norm = (s: string) => s.trim().toLocaleLowerCase()
 
 /**
- * Picks distractors for a card: other cards' text on the same side, preferring
- * the same kind (numbers with numbers, single words with single words) and a
- * similar length. Never returns text identical to the correct answer.
+ * Picks distractors for a card: other cards' text on the same side. Cards the
+ * user marked as lookalikes come first, each with `lookalikeChance` (so not
+ * every lookalike shows every time); the rest prefers the same kind (numbers
+ * with numbers, single words with single words) and a similar length. Never
+ * returns text identical to the correct answer.
  */
 export function pickDistractors(
   card: Card,
@@ -58,11 +61,30 @@ export function pickDistractors(
   side: Side,
   count: number,
   rng: Rng,
+  lookalikeChance = LOOKALIKE_CHANCE,
 ): Choice[] {
   const answer = sideText(card, side)
   const kind = textKind(answer)
   const len = answer.length
   const seen = new Set([norm(answer)])
+  const picked: Choice[] = []
+  // Lookalikes that lost their coin flip only fill in when nothing else is left.
+  const skipped = new Set<string>()
+  const linked = lookalikeIds(card, pool)
+  const lookalikes = linked.size ? shuffle(pool.filter((c) => linked.has(c.id)), rng) : []
+  for (const other of lookalikes) {
+    if (picked.length >= count) break
+    const text = sideText(other, side)
+    const key = norm(text)
+    if (!key || seen.has(key)) continue
+    if (rng() >= lookalikeChance) {
+      skipped.add(other.id)
+      continue
+    }
+    seen.add(key)
+    picked.push({ cardId: other.id, text })
+  }
+  if (linked.size && picked.length >= count) return picked
   const scored: { choice: Choice; score: number }[] = []
   for (const other of pool) {
     if (other.id === card.id) continue
@@ -71,11 +93,11 @@ export function pickDistractors(
     if (!key || seen.has(key)) continue
     seen.add(key)
     const lenScore = 1 - Math.min(1, Math.abs(text.length - len) / Math.max(len, text.length, 1))
-    const score = (textKind(text) === kind ? 2 : 0) + lenScore * 1.5 + rng() * 1.2
+    const score = (textKind(text) === kind ? 2 : 0) + lenScore * 1.5 + rng() * 1.2 - (skipped.has(other.id) ? 100 : 0)
     scored.push({ choice: { cardId: other.id, text }, score })
   }
   scored.sort((a, b) => b.score - a.score)
-  return scored.slice(0, count).map((s) => s.choice)
+  return [...picked, ...scored.slice(0, count - picked.length).map((s) => s.choice)]
 }
 
 export interface McQuestion {
