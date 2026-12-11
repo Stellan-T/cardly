@@ -1,5 +1,5 @@
 /**
- * Sign-in flows: Google (popup, redirect on iOS standalone / in-app browsers),
+ * Sign-in flows: Google (popup, redirect in in-app browsers or when a popup is blocked),
  * email/password, password reset and guest (anonymous) accounts. A guest who
  * later signs in keeps their data: the anonymous account is linked, or, if the
  * account already exists, the guest's sets are copied into it.
@@ -39,14 +39,29 @@ const googleProvider = () => {
 }
 
 const LINKING_KEY = `${STORAGE_PREFIX}.linking`
+/** Set while a Google redirect is under way, to notice one that comes back empty-handed. */
+const REDIRECTING_KEY = `${STORAGE_PREFIX}.redirecting`
+/** Our own code for a redirect that came back without signing in. */
+const REDIRECT_LOST = 'app/redirect-lost'
 
-/** In-app browsers and iOS home-screen apps can't open popups reliably. */
+/**
+ * In-app browsers (Instagram, Facebook...) can't open popups reliably, so they redirect.
+ * Everywhere else, including iPhone/iPad Home Screen apps, uses a popup: a redirect goes
+ * through the Firebase auth domain, a different site from the app, and Safari's storage
+ * partitioning (iOS 16.1+) means the app can't read the result when it comes back, so it
+ * lands on the sign-in screen again. A blocked popup still falls back to a redirect.
+ */
 export function prefersRedirect(): boolean {
   if (typeof navigator === 'undefined') return false
-  const ua = navigator.userAgent
-  const inApp = /FBAN|FBAV|Instagram|Line\/|LinkedInApp|Snapchat|MicroMessenger|Twitter|GSA\//i.test(ua)
-  const standalone = (navigator as Navigator & { standalone?: boolean }).standalone === true
-  return inApp || standalone
+  return /FBAN|FBAV|Instagram|Line\/|LinkedInApp|Snapchat|MicroMessenger|Twitter|GSA\//i.test(navigator.userAgent)
+}
+
+function markRedirect() {
+  try {
+    sessionStorage.setItem(REDIRECTING_KEY, '1')
+  } catch {
+    // ignore
+  }
 }
 
 const POPUP_FALLBACK_CODES = new Set(['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment', 'auth/web-storage-unsupported'])
@@ -75,6 +90,7 @@ export async function signInWithGoogle(): Promise<void> {
   if (current?.isAnonymous) {
     if (prefersRedirect()) {
       sessionStorage.setItem(LINKING_KEY, current.uid)
+      markRedirect()
       await linkWithRedirect(current, provider)
       return
     }
@@ -88,6 +104,7 @@ export async function signInWithGoogle(): Promise<void> {
       }
       if (POPUP_FALLBACK_CODES.has(code(err))) {
         sessionStorage.setItem(LINKING_KEY, current.uid)
+        markRedirect()
         await linkWithRedirect(current, provider)
         return
       }
@@ -96,6 +113,7 @@ export async function signInWithGoogle(): Promise<void> {
     return
   }
   if (prefersRedirect()) {
+    markRedirect()
     await signInWithRedirect(auth, provider)
     return
   }
@@ -104,6 +122,7 @@ export async function signInWithGoogle(): Promise<void> {
     await finishSignIn(res.user)
   } catch (err) {
     if (POPUP_FALLBACK_CODES.has(code(err))) {
+      markRedirect()
       await signInWithRedirect(auth, provider)
       return
     }
@@ -124,9 +143,14 @@ async function switchFromGuest(credential: AuthCredential) {
 /** Completes a redirect sign-in or link after the page reloads. */
 export async function handleRedirectResult(): Promise<void> {
   try {
+    const redirecting = sessionStorage.getItem(REDIRECTING_KEY) === '1'
+    sessionStorage.removeItem(REDIRECTING_KEY)
     const res = await getRedirectResult(auth)
     sessionStorage.removeItem(LINKING_KEY)
     if (res?.user) await finishSignIn(res.user)
+    // Back from Google with nothing to show for it: say so rather than silently showing
+    // the sign-in screen again (the browser blocked the result, or sign-in was abandoned).
+    else if (redirecting) throw Object.assign(new Error('Google sign-in did not finish'), { code: REDIRECT_LOST })
   } catch (err) {
     const linking = sessionStorage.getItem(LINKING_KEY)
     sessionStorage.removeItem(LINKING_KEY)
@@ -201,6 +225,7 @@ const MESSAGES: Record<string, string> = {
   'auth/user-not-found': 'No account found with this email.',
   'auth/too-many-requests': 'Too many attempts. Please wait a moment and try again.',
   'auth/popup-closed-by-user': 'The sign-in window was closed before finishing.',
+  [REDIRECT_LOST]: 'Google sign-in didn’t finish: this browser may have blocked it. Try again, or continue with email instead.',
   'auth/cancelled-popup-request': 'The sign-in window was closed before finishing.',
   'auth/network-request-failed': 'You appear to be offline. Connect to the internet to sign in.',
   'auth/unauthorized-domain':

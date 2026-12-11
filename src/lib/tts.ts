@@ -17,7 +17,10 @@ if (ttsSupported()) {
 }
 
 export function getVoices(): SpeechSynthesisVoice[] {
-  if (!voicesCache.length) loadVoices()
+  // Refresh quietly: this runs during render, and telling the listeners from here made
+  // Settings re-render forever on devices with no voices at all. The voiceschanged event
+  // is what tells them.
+  if (!voicesCache.length && ttsSupported()) voicesCache = window.speechSynthesis.getVoices()
   return voicesCache
 }
 
