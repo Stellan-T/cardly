@@ -6,6 +6,7 @@ import { toUserDoc } from '../../data/mappers'
 import { userRef } from '../../data/paths'
 import { createUserDoc } from '../../data/user'
 import { auth } from '../../firebase'
+import { applyAppChrome } from '../../lib/appChrome'
 import { setSoundEnabled } from '../../lib/sound'
 import type { ThemePref, UserDoc, UserSettings } from '../../types'
 import { handleRedirectResult } from './actions'
@@ -48,6 +49,7 @@ export function useUid(): string {
 function applyTheme(theme: ThemePref) {
   const dark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
   document.documentElement.dataset.theme = theme === 'pink' ? 'pink' : dark ? 'dark' : 'light'
+  applyAppChrome()
 }
 
 /** The app logo; the pink theme has its own. Read at render, after the theme is applied. */

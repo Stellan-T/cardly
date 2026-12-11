@@ -8,6 +8,7 @@ export const APP_DESCRIPTION = 'Turn your notes into flashcards and study them a
 export const STORAGE_PREFIX = 'cardly'
 export const THEME_COLOR = '#0d7a6f'
 export const THEME_COLOR_DARK = '#0f1716'
+export const THEME_COLOR_PINK = '#c42a6c'
 
 /**
  * Gemini model behind AI Insight and AI Hint (Firebase AI Logic). Gemini models are retired

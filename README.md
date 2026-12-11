@@ -259,7 +259,7 @@ Handy for UI work; use the full emulators (or a real project) to test sync and s
 | `npm run emulators:auth` | Only the Auth emulator (no Java needed; Firestore runs offline)  |
 | `npm run test:rules` | Firestore security rules tests (starts the Firestore emulator)       |
 | `npm run test:e2e`   | Playwright smoke test (starts Auth + Firestore emulators and the app) |
-| `npm run icons`      | Regenerate PWA icons from `public/logo.svg`                          |
+| `npm run icons`      | Regenerate PWA icons from `public/logo.svg` (the `-dark`/`-pink` icon sets come from `logo-dark.svg` / `logo-pink.svg` the same way, renamed with that suffix) |
 
 ---
 

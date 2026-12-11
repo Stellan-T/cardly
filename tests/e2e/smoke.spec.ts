@@ -108,3 +108,27 @@ test('import notes, study with Flashcards, Learn and Test', async ({ page }) => 
   await exitToSet(page)
   await expect(page.locator('.bucket.mastered .count')).not.toHaveText('0')
 })
+
+test('the pink theme colors the browser bar, and the app icon can be picked', async ({ page }) => {
+  await signUp(page)
+  await page.goto('./#/settings')
+  const bar = page.locator('meta[name="theme-color"]').first()
+  const appleIcon = page.locator('link[rel="apple-touch-icon"]')
+
+  await page.getByRole('radiogroup', { name: 'Theme' }).getByRole('radio', { name: 'Pink' }).click()
+  await expect(bar).toHaveAttribute('content', '#c42a6c')
+  // "Match theme" (the default) follows the pink theme.
+  await expect(page.getByTestId('app-icon-auto')).toHaveAttribute('aria-checked', 'true')
+  await expect(appleIcon).toHaveAttribute('href', /apple-touch-icon-pink-180x180\.png$/)
+
+  // A picked icon sticks whatever the theme, and survives a reload.
+  await page.getByTestId('app-icon-dark').click()
+  await expect(appleIcon).toHaveAttribute('href', /apple-touch-icon-dark-180x180\.png$/)
+  await page.reload()
+  await expect(page.getByTestId('app-icon-dark')).toHaveAttribute('aria-checked', 'true')
+  await expect(appleIcon).toHaveAttribute('href', /apple-touch-icon-dark-180x180\.png$/)
+  await expect(bar).toHaveAttribute('content', '#c42a6c')
+
+  await page.getByRole('radiogroup', { name: 'Theme' }).getByRole('radio', { name: 'Light' }).click()
+  await expect(bar).toHaveAttribute('content', '#0d7a6f')
+})

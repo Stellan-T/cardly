@@ -121,6 +121,8 @@
 .choice:disabled {
   cursor: default;
   opacity: 1;
+  /* Answered: let a tap through to the page, where it skips to the next question. */
+  pointer-events: none;
 }
 .choice kbd {
   flex-shrink: 0;
@@ -201,6 +203,11 @@
   .countdown {
     display: none;
   }
+}
+.tapHint {
+  font-size: 0.8rem;
+  font-weight: 600;
+  opacity: 0.75;
 }
 .feedbackHeadGood {
   color: var(--success-text);

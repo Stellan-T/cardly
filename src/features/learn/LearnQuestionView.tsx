@@ -42,6 +42,8 @@ type Feedback =
 const AUTO_ADVANCE_MS = 900
 /** With AI help available, long enough to press "Ask AI" before moving on. */
 const AUTO_ADVANCE_WITH_AI_MS = 5000
+/** Taps on these don't skip the wait after a correct answer: they do their own thing. */
+const TAP_IGNORE = 'button, a, input, textarea, select, label, summary, [role="button"], [role="dialog"], [role="menu"]'
 
 const NEAR_MISS_HEAD: Partial<Record<GradeReason, string>> = {
   accent: 'Correct! Mind the accents, though.',
@@ -122,6 +124,22 @@ export function LearnQuestionView({
     if (feedback?.kind !== 'correct' || holdCorrect) return
     const t = setTimeout(() => onDone({ correct: true, firstTry: !peeked }), advanceMs)
     return () => clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [feedback, holdCorrect])
+
+  // No Enter key on a phone: a tap anywhere (except on a control) skips the wait.
+  useEffect(() => {
+    if (feedback?.kind !== 'correct' || holdCorrect) return
+    const onClick = (e: MouseEvent) => {
+      if (e.target instanceof Element && e.target.closest(TAP_IGNORE)) return
+      onDone({ correct: true, firstTry: !peeked })
+    }
+    // Listen from the next task on, so the tap that gave the answer doesn't count.
+    const t = setTimeout(() => document.addEventListener('click', onClick))
+    return () => {
+      clearTimeout(t)
+      document.removeEventListener('click', onClick)
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [feedback, holdCorrect])
 
@@ -420,6 +438,7 @@ export function LearnQuestionView({
           {aiAvailable && (
             <>
               <span className="spacer" />
+              <span className={`hide-desktop ${styles.tapHint}`}>Tap to continue</span>
               <button type="button" className="btn btn-soft btn-sm" onClick={() => setAsking(true)} data-testid="learn-ask-ai">
                 <MessagesSquare size={16} aria-hidden />
                 Ask AI <kbd className="hide-mobile">Tab</kbd>
