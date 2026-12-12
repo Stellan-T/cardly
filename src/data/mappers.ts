@@ -4,7 +4,9 @@ import { emptyStats } from '../lib/progress'
 import type {
   Card,
   Folder,
+  OwnedPet,
   PublicSetDoc,
+  Rewards,
   SessionDoc,
   SetProgressDoc,
   StudySet,
@@ -115,7 +117,25 @@ export function toUserDoc(d: DocumentData | undefined): UserDoc {
     settings: { ...DEFAULT_SETTINGS, ...d?.settings },
     streak: { current: 0, longest: 0, lastStudyDate: null, ...d?.streak },
     leaderboardSetIds: Array.isArray(d?.leaderboardSetIds) ? d.leaderboardSetIds : [],
+    rewards: toRewards(d?.rewards),
   }
+}
+
+function toOwnedPet(d: unknown): OwnedPet | null {
+  if (!d || typeof d !== 'object') return null
+  const p = d as Record<string, unknown>
+  if (typeof p.id !== 'string' || typeof p.styleId !== 'string') return null
+  const equipped: Record<string, string> = {}
+  if (p.equipped && typeof p.equipped === 'object')
+    for (const [slot, item] of Object.entries(p.equipped)) if (typeof item === 'string' && item) equipped[slot] = item
+  return { id: p.id, styleId: p.styleId, name: str(p.name, 'Buddy'), adoptedAt: num(p.adoptedAt), equipped }
+}
+
+export function toRewards(d: unknown): Rewards {
+  const r = (d && typeof d === 'object' ? d : {}) as Record<string, unknown>
+  const pets = Array.isArray(r.pets) ? r.pets.map(toOwnedPet).filter((p): p is OwnedPet => !!p) : []
+  const activePetId = typeof r.activePetId === 'string' && pets.some((p) => p.id === r.activePetId) ? r.activePetId : (pets[0]?.id ?? null)
+  return { xp: Math.max(0, num(r.xp)), pets, activePetId, introSeen: r.introSeen === true }
 }
 
 export function toPublicSet(d: DocumentData): PublicSetDoc {

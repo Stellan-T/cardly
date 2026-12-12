@@ -5,6 +5,7 @@ import { PageLoading } from './components/controls'
 import { ShortcutsOverlay } from './components/Shortcuts'
 import { Toasts } from './components/toast'
 import { AuthProvider, useAuth } from './features/auth/AuthProvider'
+import { LevelUpWatcher } from './features/pets/Rewards'
 import { AppShell, SkipLink } from './features/shell/AppShell'
 import { PwaPrompt } from './features/shell/PwaPrompt'
 import { StudySetProvider } from './features/sets/StudySetContext'
@@ -16,6 +17,7 @@ const LibraryPage = lazy(() => import('./features/library/LibraryPage'))
 const FolderPage = lazy(() => import('./features/library/FolderPage'))
 const SearchPage = lazy(() => import('./features/library/SearchPage'))
 const SettingsPage = lazy(() => import('./features/settings/SettingsPage'))
+const PetPage = lazy(() => import('./features/pets/PetPage'))
 const ImportPage = lazy(() => import('./features/import/ImportPage'))
 const SetEditorPage = lazy(() => import('./features/editor/SetEditorPage'))
 const SetPage = lazy(() => import('./features/sets/SetPage'))
@@ -55,38 +57,42 @@ function Gate() {
   if (status === 'loading') return <PageLoading label="Starting…" />
   if (status === 'signedOut') return <SignInPage />
   return (
-    <Routes>
-      <Route path="/sets/:setId/:mode" element={<StudyRoute isPublic={false} />} />
-      <Route path="/p/:setId/:mode" element={<StudyRoute isPublic />} />
-      <Route element={<AppShell />}>
-        <Route index element={<HomePage />} />
-        <Route path="/library" element={<LibraryPage />} />
-        <Route path="/folders/:folderId" element={<FolderPage />} />
-        <Route path="/search" element={<SearchPage />} />
-        <Route path="/settings" element={<SettingsPage />} />
-        <Route path="/import" element={<ImportPage />} />
-        <Route path="/create" element={<SetEditorPage />} />
-        <Route path="/sets/:setId/edit" element={<SetEditorPage />} />
-        <Route
-          path="/sets/:setId"
-          element={
-            <SetRoute isPublic={false}>
-              <SetPage />
-            </SetRoute>
-          }
-        />
-        <Route
-          path="/p/:setId"
-          element={
-            <SetRoute isPublic>
-              <SetPage />
-            </SetRoute>
-          }
-        />
-        <Route path="/home" element={<Navigate to="/" replace />} />
-        <Route path="*" element={<NotFoundPage />} />
-      </Route>
-    </Routes>
+    <>
+      <LevelUpWatcher />
+      <Routes>
+        <Route path="/sets/:setId/:mode" element={<StudyRoute isPublic={false} />} />
+        <Route path="/p/:setId/:mode" element={<StudyRoute isPublic />} />
+        <Route element={<AppShell />}>
+          <Route index element={<HomePage />} />
+          <Route path="/library" element={<LibraryPage />} />
+          <Route path="/folders/:folderId" element={<FolderPage />} />
+          <Route path="/search" element={<SearchPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
+          <Route path="/pet" element={<PetPage />} />
+          <Route path="/import" element={<ImportPage />} />
+          <Route path="/create" element={<SetEditorPage />} />
+          <Route path="/sets/:setId/edit" element={<SetEditorPage />} />
+          <Route
+            path="/sets/:setId"
+            element={
+              <SetRoute isPublic={false}>
+                <SetPage />
+              </SetRoute>
+            }
+          />
+          <Route
+            path="/p/:setId"
+            element={
+              <SetRoute isPublic>
+                <SetPage />
+              </SetRoute>
+            }
+          />
+          <Route path="/home" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+      </Routes>
+    </>
   )
 }
 

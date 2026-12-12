@@ -57,6 +57,7 @@ export {
   Monitor,
   Moon,
   Pause,
+  PawPrint,
   Pencil,
   Play,
   Plus,

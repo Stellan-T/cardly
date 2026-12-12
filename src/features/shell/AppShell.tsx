@@ -11,6 +11,7 @@ import {
   LogOut,
   Monitor,
   Moon,
+  PawPrint,
   Plus,
   Search,
   Settings,
@@ -26,6 +27,7 @@ import { createFolder } from '../../data/folders'
 import { updateSettings } from '../../data/user'
 import type { ThemePref } from '../../types'
 import { AuthPanel } from '../auth/AuthPanel'
+import { RewardsIntro, XpChip } from '../pets/Rewards'
 import { logoSrc, setThemePreference, useAuth } from '../auth/AuthProvider'
 import { signOut } from '../auth/actions'
 import { SyncIndicator } from './SyncIndicator'
@@ -87,6 +89,7 @@ export function AppShell() {
               Home
             </NavLink>
             <NavLink to="/library">Your library</NavLink>
+            <NavLink to="/pet">Pet</NavLink>
           </nav>
           <form
             className="topsearch"
@@ -108,6 +111,7 @@ export function AppShell() {
           </form>
           <span className="spacer" />
           <SyncIndicator />
+          <XpChip />
           <span className="hide-mobile">
             <Menu
               label="Create"
@@ -194,7 +198,13 @@ export function AppShell() {
           <Library size={22} />
           Library
         </NavLink>
+        <NavLink to="/pet">
+          <PawPrint size={22} />
+          Pet
+        </NavLink>
       </nav>
+
+      <RewardsIntro />
 
       <Dialog open={upgradeOpen} onClose={() => setUpgradeOpen(false)} title="Save your progress">
         <p className="muted">Sign in and everything you made as a guest comes with you.</p>

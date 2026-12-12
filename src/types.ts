@@ -166,6 +166,26 @@ export interface StreakInfo {
   lastStudyDate: string | null
 }
 
+/** A pet the user adopted: one of the 15 looks (species + style), with its own outfit. */
+export interface OwnedPet {
+  id: string
+  /** PetStyle id from lib/pets, e.g. "dog-golden". */
+  styleId: string
+  name: string
+  adoptedAt: number
+  /** Slot -> accessory id. */
+  equipped: Record<string, string>
+}
+
+/** XP, level and pets (users/{uid}.rewards). The level is derived from xp. */
+export interface Rewards {
+  xp: number
+  pets: OwnedPet[]
+  activePetId: string | null
+  /** True once the "pets are here" announcement has been dismissed. */
+  introSeen: boolean
+}
+
 export interface UserDoc {
   displayName: string
   email: string | null
@@ -175,6 +195,7 @@ export interface UserDoc {
   streak: StreakInfo
   /** Sets where this user has a leaderboard entry (so account deletion can clean up). */
   leaderboardSetIds?: string[]
+  rewards: Rewards
 }
 
 export interface PublicCard {

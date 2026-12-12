@@ -38,6 +38,7 @@ import {
   useStudyCards,
   useTermFilter,
 } from '../study/hooks'
+import { useXp } from '../pets/useXp'
 import { OptionGroup, StudyLayout } from '../study/StudyLayout'
 import { LearnQuestionView, type Verdict } from './LearnQuestionView'
 import styles from './Learn.module.css'
@@ -77,6 +78,7 @@ export default function LearnPage() {
   const grading = useGrading()
   const { say, langOf, voiceOf } = useSpeech()
   const { markStudied } = useStudyActivity('learn')
+  const xp = useXp()
 
   const [state, setState] = useState<LearnState | null>(null)
   const [initialised, setInitialised] = useState(false)
@@ -152,6 +154,8 @@ export default function LearnPage() {
     const cardId = state.current.cardId
     const next = commitAnswer(state, { correct: v.correct, firstTry: v.firstTry, now: Date.now() })
     progress?.record(cardId, v.correct ? 'correct' : 'incorrect', { level: next.levels[cardId] })
+    xp.answer(v.correct)
+    if (next.phase === 'complete' && state.phase !== 'complete') xp.complete(next.termIds.length)
     if (next.phase === 'complete' && opts.sfx) playSound('complete')
     setState(next)
     save(next)

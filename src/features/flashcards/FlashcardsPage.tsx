@@ -40,6 +40,7 @@ import { useStudySet } from '../sets/StudySetContext'
 import { AiHint } from '../study/AiInsight'
 import { StarredOnlyOption } from '../study/CommonOptions'
 import { useFullscreen, useModeOptions, useProgress, useSessionState, useSpeech, useStudyActivity, useStudyCards } from '../study/hooks'
+import { useXp } from '../pets/useXp'
 import { OptionGroup, StudyLayout } from '../study/StudyLayout'
 import { Face, FlipCard } from './FlipCard'
 import styles from './Flashcards.module.css'
@@ -98,6 +99,7 @@ export default function FlashcardsPage() {
   const progressState = useProgress()
   const { say, langOf, voiceOf } = useSpeech()
   const { markStudied } = useStudyActivity('flashcards')
+  const xp = useXp()
   const [params, setParams] = useSearchParams()
 
   // ?method=srs (from "Due for review" on Home) switches method once.
@@ -183,6 +185,7 @@ export default function FlashcardsPage() {
   const record = (id: string, outcome: Outcome, extra?: Partial<TermProgress>) => {
     markStudied()
     progress?.record(id, outcome, extra)
+    xp.answer(outcome !== 'incorrect')
   }
 
   const flip = () => {
@@ -203,7 +206,10 @@ export default function FlashcardsPage() {
     setHistory((h) => [...h.slice(-49), { cardId: id, prev: progressState.cards[id], deck }])
     record(id, pile === 'know' ? 'correct' : 'incorrect')
     setEnter(pile === 'know' ? 'right' : 'left')
-    setDeck(markCurrent(deck, pile))
+    const next = markCurrent(deck, pile)
+    // Sorting every card of a round counts as finishing the set.
+    if (isDeckDone(next) && !isDeckDone(deck)) xp.complete(next.order.length)
+    setDeck(next)
   }
 
   const undo = () => {

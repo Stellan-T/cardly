@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router'
 import { Dialog } from '../../components/Dialog'
 import { PageLoading } from '../../components/controls'
 import { Maximize, Minimize, Settings, X } from '../../components/icons'
+import { XpChip } from '../pets/Rewards'
 import { useStudySet } from '../sets/StudySetContext'
 import { ACTIVITIES } from './activities'
 import { exitFullscreen, useFullscreen, useTermFilter } from './hooks'
@@ -99,6 +100,7 @@ export function StudyLayout({
         <span className="set-title hide-mobile">{meta.title}</span>
         <span className="spacer" />
         {headerExtra}
+        <XpChip link={false} />
         {fullscreen.supported && (
           <button
             type="button"

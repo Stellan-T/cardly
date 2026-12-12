@@ -22,6 +22,7 @@ import {
 import { useAuth } from '../auth/AuthProvider'
 import { useStudySet } from '../sets/StudySetContext'
 import { useGrading, useHasStarred, useModeOptions, useStudyActivity, useStudyCards } from '../study/hooks'
+import { useXp } from '../pets/useXp'
 import { StudyLayout } from '../study/StudyLayout'
 import { focusQuestion, type AnswerPatch } from './TestQuestions'
 import { TestResults } from './TestResults'
@@ -58,6 +59,7 @@ export default function TestPage() {
   const cards = useStudyCards(starredOnly)
   const grading = useGrading()
   const { markStudied } = useStudyActivity('test')
+  const xp = useXp()
 
   const [phase, setPhase] = useState<Phase>({ kind: 'setup' })
   const [answers, setAnswers] = useState<TestAnswers>({})
@@ -121,7 +123,11 @@ export default function TestPage() {
     const takenAt = Date.now()
     const durationMs = takenAt - phase.startedAt
     markStudied()
-    for (const r of score.results) progress?.record(r.cardId, r.correct ? 'correct' : 'incorrect')
+    for (const r of score.results) {
+      progress?.record(r.cardId, r.correct ? 'correct' : 'incorrect')
+      xp.answer(r.correct)
+    }
+    xp.test(score.scorePct, score.total)
     if (uid)
       saveTestResult(uid, {
         setId,

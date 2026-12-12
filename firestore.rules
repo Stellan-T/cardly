@@ -33,7 +33,18 @@ service cloud.firestore {
         && optStr(d, 'email', 320)
         && optStr(d, 'photoURL', 2048)
         && (!('settings' in d) || d.settings is map)
-        && (!('streak' in d) || d.streak is map);
+        && (!('streak' in d) || d.streak is map)
+        && (!('rewards' in d) || validRewards(d.rewards));
+    }
+
+    // XP and pets (see src/data/rewards.ts). XP may only be a non-negative number;
+    // it is client-side, like the rest of the app's progress.
+    function validRewards(r) {
+      return r is map
+        && (!('xp' in r) || (r.xp is number && r.xp >= 0))
+        && (!('pets' in r) || (r.pets is list && r.pets.size() <= 15))
+        && (!('activePetId' in r) || r.activePetId == null || str(r.activePetId, 64))
+        && (!('introSeen' in r) || r.introSeen is bool);
     }
 
     function validSet(d, uid) {

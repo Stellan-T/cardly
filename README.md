@@ -388,6 +388,20 @@ Firebase Storage needs the paid plan, so a card image is either an external URL 
 is resized to 800 px and compressed to WebP/JPEG ≤ 150 KB in the browser, then stored as a data URL
 in its own document (`users/{uid}/images/{imageId}`) so card documents stay small.
 
+### XP, levels and pets
+
+Every correct answer in any activity earns XP (wrong answers earn none). 10 correct in a row gives
+×1.1, and the daily streak adds 10% per day on top, up to ×2 in total. Finishing a set (a Learn
+session or a full Flashcards sorting round) is worth one whole level, and a test earns a bonus that
+grows with the score. Levels get a little more expensive every 5 levels, up to a cap. Each level from
+2 to 40 unlocks one accessory; from level 40 a new pet can be adopted every 5 levels, until all 15
+looks (5 species × 3 styles) are collected. All the numbers live in
+[`src/lib/xp.ts`](src/lib/xp.ts); the catalog of pets and accessories is in
+[`src/lib/pets.ts`](src/lib/pets.ts), with the drawings in `src/features/pets/art`.
+
+XP and pets are stored on the profile document (`users/{uid}.rewards`). XP is written as an
+`increment()` at most every 2 seconds, so two devices studying at once both count.
+
 ---
 
 ## 5. Project structure

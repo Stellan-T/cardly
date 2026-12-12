@@ -31,6 +31,7 @@ import { useAuth } from '../auth/AuthProvider'
 import { useStudySet } from '../sets/StudySetContext'
 import { AnswerWithOption, StarredOnlyOption } from '../study/CommonOptions'
 import { useHasStarred, useModeOptions, useProgress, useSessionState, useSpeech, useStudyActivity, useStudyCards } from '../study/hooks'
+import { useXp } from '../pets/useXp'
 import { OptionGroup, StudyLayout } from '../study/StudyLayout'
 import { MatchBoard } from './MatchBoard'
 import { MatchClock } from './MatchClock'
@@ -67,6 +68,7 @@ export default function MatchPage() {
   const { stats, loaded: statsLoaded } = useProgress()
   const { say } = useSpeech()
   const { markStudied } = useStudyActivity('match')
+  const xp = useXp()
   const shared = isPublic || meta.visibility === 'link'
   const canPlay = pool.length >= 2
 
@@ -117,6 +119,8 @@ export default function MatchPage() {
     const tile = next.tiles.find((t) => t.id === tileId)
     if (tile && event !== 'deselect' && options.audio && (options.answerWith === 'both' || options.answerWith === tile.side))
       say(tile.text, tile.side)
+    // Every pair matched is a correct answer; a wrong pairing resets the in-a-row count.
+    if (event === 'miss' || event === 'match' || event === 'finish') xp.answer(event !== 'miss')
     if (event === 'miss') {
       playSound('incorrect')
       setPenaltyKey(next.misses)

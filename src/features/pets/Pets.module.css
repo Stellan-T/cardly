@@ -1,0 +1,350 @@
+/* A pet drawing: accessory layers positioned in the pet's 240x240 space. */
+.pet {
+  position: relative;
+  flex: none;
+}
+.base,
+.layer {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+.base {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hero {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  align-items: center;
+}
+.stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, 300px);
+  aspect-ratio: 1;
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.stage::after {
+  content: '';
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  bottom: 7%;
+  height: 5%;
+  border-radius: 50%;
+  background: var(--surface-3);
+}
+.stage > * {
+  position: relative;
+  z-index: 1;
+}
+.heroInfo {
+  flex: 1 1 280px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.nameRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.nameRow h1 {
+  margin: 0;
+  font-size: 1.9rem;
+  overflow-wrap: anywhere;
+}
+.levelRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-weight: 600;
+}
+.levelBig {
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+.boosts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.boost {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.boostOn {
+  background: var(--primary-soft);
+  color: var(--primary-soft-text);
+}
+
+/* Owned pets */
+.pets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.petChoice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 112px;
+  padding: 8px 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.petChoice[aria-pressed='true'] {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 1px var(--primary);
+}
+.petChoice:disabled {
+  cursor: default;
+  color: var(--text-subtle);
+  background: var(--surface-2);
+}
+.petChoiceName {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lockIcon {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  color: var(--text-subtle);
+}
+
+/* Wardrobe */
+.tier {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.tierHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.tierHead h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+.rarity {
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 10px;
+}
+.item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-height: 118px;
+  padding: 10px 6px 8px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+}
+.item img {
+  width: 56px;
+  height: 56px;
+}
+.item[aria-pressed='true'] {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+.item:disabled {
+  cursor: default;
+  color: var(--text-subtle);
+}
+.item:disabled img {
+  filter: grayscale(1);
+  opacity: 0.35;
+}
+.itemLevel {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+.itemLock {
+  position: absolute;
+  top: 6px;
+  left: 8px;
+}
+
+.common {
+  background: var(--surface-3);
+  color: var(--text);
+}
+.rare {
+  background: #dce8fb;
+  color: #1f4f9a;
+}
+.epic {
+  background: #e9e0fb;
+  color: #5a2fa6;
+}
+.legendary {
+  background: #fcefd3;
+  color: #7a4700;
+}
+
+/* Adopt */
+.speciesGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+.choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 10px 12px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.choice[aria-checked='true'] {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+.choice:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.choiceName {
+  font-weight: 700;
+}
+.choiceNote {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* XP chip in study headers and the top bar */
+.chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 10px 0 4px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.chip:hover {
+  background: var(--surface-3);
+}
+.chipRing {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: conic-gradient(var(--primary) calc(var(--pct) * 1%), var(--surface-3) 0);
+}
+.chipRing span {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--surface);
+  font-size: 0.7rem;
+}
+.gain {
+  position: absolute;
+  right: 4px;
+  top: -4px;
+  color: var(--primary);
+  font-size: 0.8rem;
+  font-weight: 800;
+  pointer-events: none;
+  animation: rise 1.1s var(--ease) forwards;
+}
+@keyframes rise {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-18px);
+  }
+}
+:root[data-reduced-motion='true'] .gain {
+  animation-duration: 0.01ms;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gain {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+/* "Pets are here" announcement */
+.introPets {
+  display: flex;
+  justify-content: center;
+  gap: 0;
+  margin: -4px 0 8px;
+}
+.introPets > * + * {
+  margin-left: -18px;
+}

@@ -36,6 +36,7 @@ import { useStudySet } from '../sets/StudySetContext'
 import { AnswerWithOption, GradingOptions, StarredOnlyOption } from '../study/CommonOptions'
 import { OptionGroup, StudyLayout } from '../study/StudyLayout'
 import { useGrading, useHasStarred, useModeOptions, useProgress, useSpeech, useStudyActivity, useStudyCards } from '../study/hooks'
+import { useXp } from '../pets/useXp'
 import { PieceView } from './PieceView'
 import { meaningSentence, QuestionPanel, type Answered } from './QuestionPanel'
 import { buildQuestion, drawFromDeck, exactish, type BlocksQuestion, type QuestionFormat } from './questions'
@@ -131,6 +132,7 @@ export default function BlocksPage() {
   const { level, requireOne } = useGrading()
   const { say } = useSpeech()
   const { markStudied } = useStudyActivity('blocks')
+  const xp = useXp()
 
   const rngRef = useRef<Rng | null>(null)
   const rng = () => (rngRef.current ??= createRng(randomSeed()))
@@ -223,6 +225,7 @@ export default function BlocksPage() {
     if (!question || question.answered) return
     const { q } = question
     setQuestion({ ...question, answered: a })
+    xp.answer(a.correct)
     const correctText = sideText(q.card, q.answerSide)
     if (a.correct) {
       playSound('correct')

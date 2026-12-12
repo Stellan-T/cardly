@@ -22,6 +22,7 @@ import type { Card, Side } from '../../types'
 import { useStudySet } from '../sets/StudySetContext'
 import { AnswerWithOption, StarredOnlyOption } from '../study/CommonOptions'
 import { useHasStarred, useModeOptions, useProgress, useSpeech, useStudyActivity, useStudyCards } from '../study/hooks'
+import { useXp } from '../pets/useXp'
 import { OptionGroup, StudyLayout } from '../study/StudyLayout'
 import styles from './BlastPage.module.css'
 import { BlastEngine, IDLE_STATE, type EngineState, type GameResult } from './engine'
@@ -63,9 +64,18 @@ export default function BlastPage() {
   const { stats } = useProgress()
   const best = stats.bestBlast
   const { markStudied } = useStudyActivity('blast')
+  const xp = useXp()
   const { say, langOf } = useSpeech()
 
   const [game, setGame] = useState<EngineState>(IDLE_STATE)
+  // XP for every hit (correct) and wrong hit, as the engine counts them.
+  const counted = useRef({ hits: 0, misses: 0 })
+  useEffect(() => {
+    const seen = counted.current
+    if (game.hits < seen.hits || game.misses < seen.misses) seen.hits = seen.misses = 0 // a new game
+    for (; seen.hits < game.hits; seen.hits++) xp.answer(true)
+    for (; seen.misses < game.misses; seen.misses++) xp.answer(false)
+  }, [game.hits, game.misses, xp])
   const [result, setResult] = useState<Result | null>(null)
   const [announcement, setAnnouncement] = useState('')
   const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null)

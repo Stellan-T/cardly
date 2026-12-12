@@ -75,6 +75,21 @@ describe('users/{uid}/**', () => {
     await assertSucceeds(getDoc(doc(alice(), 'users/alice')))
   })
 
+  it('validates XP and pets on the profile', async () => {
+    await assertSucceeds(setDoc(doc(alice(), 'users/alice'), { displayName: 'Alice', settings: {}, streak: {} }))
+    await assertSucceeds(
+      updateDoc(doc(alice(), 'users/alice'), {
+        'rewards.xp': 120,
+        'rewards.pets': [{ id: 'p1', styleId: 'dog-golden', name: 'Biscuit', adoptedAt: 1, equipped: { head: 'cap' } }],
+        'rewards.activePetId': 'p1',
+        'rewards.introSeen': true,
+      }),
+    )
+    await assertFails(updateDoc(doc(alice(), 'users/alice'), { 'rewards.xp': -5 }))
+    await assertFails(updateDoc(doc(alice(), 'users/alice'), { 'rewards.xp': 'lots' }))
+    await assertFails(updateDoc(doc(alice(), 'users/alice'), { rewards: 'nope' }))
+  })
+
   it("blocks reading or writing another user's data", async () => {
     await seed('users/alice', { displayName: 'Alice' })
     await seed('users/alice/sets/s1', validSet())
