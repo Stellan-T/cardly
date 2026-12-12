@@ -5,7 +5,6 @@ import { PageLoading } from './components/controls'
 import { ShortcutsOverlay } from './components/Shortcuts'
 import { Toasts } from './components/toast'
 import { AuthProvider, useAuth } from './features/auth/AuthProvider'
-import { LevelUpWatcher } from './features/pets/Rewards'
 import { AppShell, SkipLink } from './features/shell/AppShell'
 import { PwaPrompt } from './features/shell/PwaPrompt'
 import { StudySetProvider } from './features/sets/StudySetContext'
@@ -58,7 +57,6 @@ function Gate() {
   if (status === 'signedOut') return <SignInPage />
   return (
     <>
-      <LevelUpWatcher />
       <Routes>
         <Route path="/sets/:setId/:mode" element={<StudyRoute isPublic={false} />} />
         <Route path="/p/:setId/:mode" element={<StudyRoute isPublic />} />

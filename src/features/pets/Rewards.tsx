@@ -1,12 +1,8 @@
-/** App-wide reward UI: the level chip, level-up toasts and the "pets are here" announcement. */
+/** App-wide reward UI: the level chip and the "pets are here" announcement. */
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Dialog } from '../../components/Dialog'
-import { toast } from '../../components/toast'
 import { markRewardsIntroSeen } from '../../data/rewards'
-import { accessoryForLevel, MAX_PETS } from '../../lib/pets'
-import { playSound } from '../../lib/sound'
-import { petSlots } from '../../lib/xp'
 import { useAuth } from '../auth/AuthProvider'
 import { PetView } from './PetView'
 import { useLevel } from './useXp'
@@ -45,47 +41,6 @@ export function XpChip({ link = true }: { link?: boolean }) {
       {inner}
     </span>
   )
-}
-
-/** Watches the level and celebrates level-ups (from this device or another). */
-export function LevelUpWatcher() {
-  const { profileLoaded, profile } = useAuth()
-  const { level } = useLevel()
-  const navigate = useNavigate()
-  const prev = useRef<number | null>(null)
-  const hasPet = profile.rewards.pets.length > 0
-  const petCount = profile.rewards.pets.length
-
-  useEffect(() => {
-    if (!profileLoaded) return
-    if (prev.current === null || level <= prev.current) {
-      prev.current = level
-      return
-    }
-    const from = prev.current
-    prev.current = level
-    const unlocked = []
-    for (let l = from + 1; l <= level; l++) {
-      const item = accessoryForLevel(l)
-      if (item) unlocked.push(item.name)
-    }
-    const newPet = petSlots(level, MAX_PETS) > petSlots(from, MAX_PETS) && petCount < petSlots(level, MAX_PETS)
-    const what = newPet
-      ? 'You can adopt another pet!'
-      : unlocked.length > 2
-        ? `${unlocked.length} new items unlocked.`
-        : unlocked.length
-          ? `Unlocked: ${unlocked.join(' and ')}.`
-          : 'Keep it up!'
-    playSound('complete')
-    toast(`Level ${level}! ${what}`, {
-      kind: 'success',
-      duration: 6000,
-      action: { label: newPet ? 'Adopt' : hasPet ? 'Dress up' : 'Adopt a pet', onClick: () => navigate('/pet') },
-    })
-  }, [level, profileLoaded, navigate, hasPet, petCount])
-
-  return null
 }
 
 /** One-time announcement for everyone who hasn't seen the pet system yet. */
