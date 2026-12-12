@@ -33,6 +33,9 @@ async function signUp(page: Page) {
   await page.getByLabel('Password').fill('correct-horse-battery')
   await page.getByRole('button', { name: 'Create account', exact: true }).last().click()
   await expect(page.getByRole('heading', { name: /Welcome/ })).toBeVisible()
+  // New accounts get the one-time pets announcement; close it so it doesn't block clicks.
+  await page.getByRole('button', { name: 'Maybe later' }).click()
+  await expect(page.getByRole('dialog')).toBeHidden()
 }
 
 async function exitToSet(page: Page) {
